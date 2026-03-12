@@ -65,95 +65,6 @@ object Constants {
         }
     }
 
-    // --- Calculation Helpers ---
-
-    fun getCalculatedDriverStandings(year: Int, seriesId: SeriesId): List<DisplayDriverStanding> {
-        val yearStr = year.toString()
-        val races = PAST_RACES.filter { it.year == year && it.series == seriesId }
-        
-        return ALL_DRIVERS.mapNotNull { driver ->
-            val history = driver.history.find { it.year == yearStr && it.series == seriesId }
-            if (history != null && history.team != "Retired" && !history.isReserve) {
-                // Calculate points and wins from PAST_RACES
-                var points = 0.0
-                var wins = 0
-                
-                races.forEach { race ->
-                    val result = race.results.find { it.driverId == driver.id }
-                    if (result != null) {
-                        points += result.points
-                        if (result.position == 1) wins++
-                    }
-                }
-                
-                // If there are no past races for this year/series, use the history points as a fallback (for future years)
-                if (races.isEmpty()) {
-                   points = history.points
-                   wins = history.wins
-                }
-
-                DisplayDriverStanding(
-                    position = 0, // Assigned later
-                    driverId = driver.id,
-                    name = driver.name,
-                    team = history.team,
-                    points = points,
-                    wins = wins,
-                    image = driver.image,
-                    number = driver.number
-                )
-            } else null
-        }
-        .sortedWith(compareByDescending<DisplayDriverStanding> { it.points }.thenByDescending { it.wins })
-        .mapIndexed { index, d -> d.copy(position = index + 1) }
-    }
-
-    fun getCalculatedTeamStandings(year: Int, seriesId: SeriesId): List<DisplayTeamStanding> {
-        val driverStandings = getCalculatedDriverStandings(year, seriesId)
-        val teamMap = mutableMapOf<String, Double>()
-        
-        driverStandings.forEach { 
-            teamMap[it.team] = (teamMap[it.team] ?: 0.0) + it.points 
-        }
-        
-        return teamMap.entries
-            .sortedByDescending { it.value }
-            .mapIndexed { index, entry -> 
-                DisplayTeamStanding(
-                    position = index + 1,
-                    name = entry.key,
-                    points = entry.value,
-                    color = getTeamColor(entry.key)
-                ) 
-            }
-    }
-
-    fun getCalculatedDriverStats(driverId: String, year: Int, seriesId: SeriesId): Map<String, Any> {
-        val races = PAST_RACES.filter { it.year == year && it.series == seriesId }
-        var points = 0.0
-        var wins = 0
-        var podiums = 0
-        
-        races.forEach { race ->
-            val result = race.results.find { it.driverId == driverId }
-            if (result != null) {
-                points += result.points
-                if (result.position == 1) wins++
-                if (result.position in 1..3) podiums++
-            }
-        }
-        
-        val standings = getCalculatedDriverStandings(year, seriesId)
-        val position = standings.find { it.driverId == driverId }?.position ?: 0
-        
-        return mapOf(
-            "points" to points,
-            "wins" to wins,
-            "podiums" to podiums,
-            "position" to position
-        )
-    }
-
     val ALL_DRIVERS = listOf(
         // --- F1 2026 Grid ---
         Driver(
@@ -1710,6 +1621,8 @@ object Constants {
 
 
     val UPCOMING_RACES = listOf(
+        RaceEvent("race-1", SeriesId.F1, "Australian Grand Prix", "Albert Park Circuit", "Australia", "2026-03-08T05:00:00Z",
+            listOf(RaceSession("Race", "2026-03-08T05:00:00Z", "UPCOMING")), "https://flagcdn.com/w80/au.png", abbreviation = "AUS"),
         RaceEvent("race-2", SeriesId.F1, "Chinese Grand Prix", "Shanghai International", "China", "2026-03-15T07:00:00Z",
             listOf(RaceSession("Race", "2026-03-15T07:00:00Z", "UPCOMING")), "https://flagcdn.com/w80/cn.png", abbreviation = "CHN"),
         RaceEvent("race-3", SeriesId.F1, "Japanese Grand Prix", "Suzuka", "Japan", "2026-03-29T05:00:00Z",

@@ -1,7 +1,5 @@
 package com.raceatlas.data
 
-import androidx.compose.ui.graphics.Color
-
 enum class SeriesId { F1, F2, F3, WEC, MOTOGP, INDY, FE, FREC }
 
 data class DriverHistory(
@@ -96,24 +94,4 @@ data class LiveTimingData(
     val sector2: String,
     val sector3: String,
     val tyre: String
-)
-
-// --- Helper Data Classes for UI ---
-
-data class DisplayDriverStanding(
-    val position: Int,
-    val driverId: String,
-    val name: String,
-    val team: String,
-    val points: Double,
-    val wins: Int,
-    val image: String,
-    val number: String
-)
-
-data class DisplayTeamStanding(
-    val position: Int,
-    val name: String,
-    val points: Double,
-    val color: Color
 )

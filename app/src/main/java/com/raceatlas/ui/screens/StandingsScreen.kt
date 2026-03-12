@@ -25,11 +25,31 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
-import com.raceatlas.data.*
+import com.raceatlas.data.Constants
+import com.raceatlas.data.RaceResult
+import com.raceatlas.data.SeriesId
 import com.raceatlas.ui.theme.RaceBackground
 import com.raceatlas.ui.theme.RaceCard
 
-// --- Helper Data Classes moved to Types.kt ---
+// --- Helper Data Classes ---
+
+data class DisplayDriverStanding(
+    val position: Int,
+    val driverId: String,
+    val name: String,
+    val team: String,
+    val points: Double,
+    val wins: Int,
+    val image: String,
+    val number: String
+)
+
+data class DisplayTeamStanding(
+    val position: Int,
+    val name: String,
+    val points: Double,
+    val color: Color
+)
 
 val FLAG_MAP = mapOf(
     "BHR" to "bh", "SAU" to "sa", "AUS" to "au", "JAP" to "jp", "CHI" to "cn",
@@ -66,13 +86,23 @@ fun StandingsScreen(onNavigate: (String) -> Unit, initialSeriesId: String? = nul
         }
     }
 
-    // Use calculated standings from Constants
     val driverStandings = remember(selectedYear, selectedSeriesId) {
-        Constants.getCalculatedDriverStandings(selectedYear, selectedSeriesId)
+        Constants.ALL_DRIVERS
+            .mapNotNull { driver ->
+                val history = driver.history.find { it.year == selectedYear.toString() && it.series == selectedSeriesId }
+                if (history != null && history.team != "Retired" && !history.isReserve) { 
+                    DisplayDriverStanding(0, driver.id, driver.name, history.team, history.points, history.wins, driver.image, driver.number)
+                } else null
+            }
+            .sortedByDescending { it.points }
+            .mapIndexed { index, d -> d.copy(position = index + 1) }
     }
 
-    val teamStandings = remember(selectedYear, selectedSeriesId) {
-        Constants.getCalculatedTeamStandings(selectedYear, selectedSeriesId)
+    val teamStandings = remember(driverStandings) {
+        val teamMap = mutableMapOf<String, Double>()
+        driverStandings.forEach { teamMap[it.team] = (teamMap[it.team] ?: 0.0) + it.points }
+        teamMap.entries.sortedByDescending { it.value }
+            .mapIndexed { index, entry -> DisplayTeamStanding(index + 1, entry.key, entry.value, Constants.getTeamColor(entry.key)) }
     }
 
     Box(modifier = Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(backgroundColor.copy(alpha = 0.4f), RaceBackground)))) {

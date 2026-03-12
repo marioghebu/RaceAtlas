@@ -47,12 +47,6 @@ fun ProfileScreen(driverId: String?, onNavigate: (String) -> Unit = {}) {
     var isLoading by remember { mutableStateOf(false) }
     var showAllRaces by remember { mutableStateOf(false) }
 
-    // Use current year for calculated stats (2025 is the "current" season in data)
-    val currentYear = 2025 
-    val currentStats = remember(driver.id, currentYear) {
-        Constants.getCalculatedDriverStats(driver.id, currentYear, driver.series)
-    }
-
     val teamColor = if (driver.team == "Retired") Color.Gray else Constants.getTeamColor(driver.team)
     val flagUrl = when(driver.nationality) {
         "GBR" -> "https://flagcdn.com/w320/gb.png"
@@ -262,43 +256,8 @@ fun ProfileScreen(driverId: String?, onNavigate: (String) -> Unit = {}) {
                 }
             }
 
-            // Current Season Stats (Dynamic)
-            item {
-                Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                    Text("$currentYear Season Standing", color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = Color.White.copy(alpha = 0.05f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Position", color = Color.Gray, fontSize = 10.sp)
-                                Text("P${currentStats["position"]}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                            }
-                        }
-                        Surface(
-                            modifier = Modifier.weight(1f),
-                            color = Color.White.copy(alpha = 0.05f),
-                            shape = RoundedCornerShape(12.dp)
-                        ) {
-                            Column(modifier = Modifier.padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text("Points", color = Color.Gray, fontSize = 10.sp)
-                                Text("${currentStats["points"]}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black)
-                            }
-                        }
-                    }
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-            }
-
             // Career Stats Section
             item {
-                Text("Career Statistics", modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp), color = Color.Gray, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -353,7 +312,7 @@ fun ProfileScreen(driverId: String?, onNavigate: (String) -> Unit = {}) {
                         if (driver.history.size > 1) {
                             SimpleBarChart(
                                 data = driver.history,
-                                currentPoints = currentStats["points"] as Double,
+                                currentPoints = driver.points,
                                 series = driver.series,
                                 showCurrentSeason = driver.team != "Retired"
                             )

@@ -31,16 +31,7 @@ import com.raceatlas.data.SeriesId
 @Composable
 fun TeamProfileScreen(teamName: String, onNavigate: (String) -> Unit, onBack: () -> Unit) {
     val teamColor = Constants.getTeamColor(teamName)
-    val currentYear = 2025 // Using 2025 as the "active" year for data calculations
     
-    // Use calculated standings to show team position and points
-    val f1Standings = remember(teamName) {
-        Constants.getCalculatedTeamStandings(currentYear, SeriesId.F1)
-    }
-    val teamStanding = remember(f1Standings, teamName) {
-        f1Standings.find { it.name == teamName }
-    }
-
     // Find all drivers currently associated with this team across all series
     val teamDrivers = remember(teamName) {
         Constants.ALL_DRIVERS.filter { driver ->
@@ -79,7 +70,7 @@ fun TeamProfileScreen(teamName: String, onNavigate: (String) -> Unit, onBack: ()
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(280.dp),
+                        .height(250.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Column(
@@ -110,24 +101,6 @@ fun TeamProfileScreen(teamName: String, onNavigate: (String) -> Unit, onBack: ()
                                 .height(4.dp)
                                 .background(teamColor, CircleShape)
                         )
-
-                        if (teamStanding != null) {
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Surface(
-                                    color = Color.White.copy(alpha = 0.1f),
-                                    shape = RoundedCornerShape(8.dp)
-                                ) {
-                                    Row(modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                        Text("P${teamStanding.position}", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 18.sp)
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Divider(modifier = Modifier.width(1.dp).height(16.dp), color = Color.Gray)
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("${teamStanding.points} PTS", color = Color.White, fontSize = 14.sp)
-                                    }
-                                }
-                            }
-                        }
                     }
                     
                     // Back Button
@@ -199,7 +172,7 @@ fun TeamProfileScreen(teamName: String, onNavigate: (String) -> Unit, onBack: ()
                             contentDescription = "${teamInfo.carName} Full View",
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(horizontal = 12.dp)
+                                .padding(horizontal = 12.dp) // width of almost the whole screen
                                 .clip(RoundedCornerShape(12.dp))
                                 .background(Color.White.copy(alpha = 0.02f)),
                             contentScale = ContentScale.FillWidth
